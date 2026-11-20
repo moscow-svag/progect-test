@@ -18,7 +18,6 @@ public class MainClass
         int[] order = ShuffleIndices(task.Length);
         int repitCount = 0;
         int count = 0;
-        while (true) { 
         for (int i = 0; i < order.Length; i++)
         {
             int index = order[i];
@@ -45,7 +44,6 @@ public class MainClass
                 case 1: Console.WriteLine($"{Name}, главное здоровье"); break;
                 default: Console.WriteLine($"{Name}, ничего не поможет"); break;
             }
-        }
     }
     static int[] ShuffleIndices(int n)
     {
