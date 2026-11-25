@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.IO;
 public class MainClass
 {
     public static void Main()
     {
-        string Name = Console.ReadLine();
+        string Name = Console.ReadLine()!;
         string[] task = new string[]
         {
             "Сколько будет 2+2*2?",
@@ -13,35 +14,72 @@ public class MainClass
             "Укол делают каждые полчаса. Сколько нужно минут для трёх уколов?",
             "5 свечей горело, 2 потухли. Сколько свечей осталось?"
         };
-        int[] correct = new int[] { 6, 9, 25, 60, 5 };
+        int[] correct = new int[] { 6, 9, 25, 60, 2 };
         int[] order = ShuffleIndices(task.Length);
-        int repitCount = 0;
         int count = 0;
-        for (int i = 0; i < order.Length; i++)
+        while (true)
         {
-            int index = order[i];
-            Console.WriteLine($"Вопрос №{i + 1}");
-            Console.WriteLine(task[index]);
-            int otvet = GetAnswerAndCheck();
-            if (otvet == correct[index])
+            order = ShuffleIndices(task.Length);
+            count = 0;
+
+            for (int i = 0; i < order.Length; i++)
             {
-                count++;
-                Console.WriteLine("Верно!");
+                int index = order[i];
+                Console.WriteLine($"Вопрос №{i + 1}");
+                Console.WriteLine(task[index]);
+
+                int otvet = GetAnswerAndCheck();
+
+                if (otvet == correct[index])
+                {
+                    count++;
+                    Console.WriteLine("Верно!");
+                }
+                else
+                {
+                    Console.WriteLine($"Неверно. Правильный ответ: {correct[index]}");
+                }
+
+                Console.WriteLine();
             }
-            else
+
+            string diagnosis = GetDiagnosis(count);
+
+            Console.WriteLine($"{Name}, {diagnosis}");
+
+            File.AppendAllText("results.txt", $"{Name};{count};{diagnosis}{Environment.NewLine}");
+
+            Console.WriteLine("Не хотите ли пройти тест еще раз?");
+            string otvet2 = Console.ReadLine()!;
+
+            if (otvet2 == "НЕТ")
             {
-                Console.WriteLine($"Неверно. Правильный ответ: {correct[index]}");
+                break;
             }
-            Console.WriteLine();
+            else if (otvet2 == "ДА")
+            {
+                continue;
+            }
         }
+        Console.WriteLine("Показать все результаты? ДА/НЕТ");
+
+        string answer = Console.ReadLine()!;
+
+        if (answer == "ДА")
+        {
+            ShowResults();
+        }
+    }
+    static string GetDiagnosis(int count)
+    {
         switch (count)
         {
-            case 5: Console.WriteLine($"{Name}, вы гений"); break;
-            case 4: Console.WriteLine($"{Name}, вы талантливый"); break;
-            case 3: Console.WriteLine($"{Name}, вы нормальный"); break;
-            case 2: Console.WriteLine($"{Name}, вы особенный"); break;
-            case 1: Console.WriteLine($"{Name}, главное здоровье"); break;
-            default: Console.WriteLine($"{Name}, ничего не поможет"); break;
+            case >= 5: return "Вы гений";
+            case 4: return "Вы талантливый";
+            case 3: return "Вы нормальный";
+            case 2: return "Вы особенный";
+            case 1: return "Главное здоровье";
+            default: return "Ничего не поможет";
         }
     }
     static int[] ShuffleIndices(int n)
@@ -63,10 +101,33 @@ public class MainClass
     {
         while (true)
         {
-            string otvet = Console.ReadLine();
+            string otvet = Console.ReadLine()!;
             if (int.TryParse(otvet, out int peremen))
                 return peremen;
             Console.WriteLine("Неверный формат входных данных");
         }
+    }
+    static void ShowResults()
+    {
+        if (!File.Exists("results.txt"))
+        {
+            Console.WriteLine("Результатов пока нет.");
+            return;
+        }
+
+        string[] results = File.ReadAllLines("results.txt");
+
+        Console.WriteLine("-----------------------------------------------");
+        Console.WriteLine("{0,-20} {1,-20} {2}", "ФИО", "Кол-во правильных ответов", "Диагноз");
+        Console.WriteLine("-----------------------------------------------");
+
+        for (int i = 0; i < results.Length; i++)
+        {
+            string[] data = results[i].Split(';');
+
+            Console.WriteLine("{0,-20} {1,-20} {2}", data[0], data[1], data[2]);
+        }
+
+        Console.WriteLine("-----------------------------------------------");
     }
 }
