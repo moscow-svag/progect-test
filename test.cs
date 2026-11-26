@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 public class MainClass
 {
     public static void Main()
     {
+        
         string Name = Console.ReadLine()!;
         string[] task = new string[]
         {
@@ -14,6 +16,8 @@ public class MainClass
             "Укол делают каждые полчаса. Сколько нужно минут для трёх уколов?",
             "5 свечей горело, 2 потухли. Сколько свечей осталось?"
         };
+        int tsk = task.Length;
+        
         int[] correct = new int[] { 6, 9, 25, 60, 2 };
         int[] order = ShuffleIndices(task.Length);
         int count = 0;
@@ -43,7 +47,7 @@ public class MainClass
                 Console.WriteLine();
             }
 
-            string diagnosis = GetDiagnosis(count);
+            string diagnosis = GetDiagnosis(count, tsk);
 
             Console.WriteLine($"{Name}, {diagnosis}");
 
@@ -51,12 +55,12 @@ public class MainClass
 
             Console.WriteLine("Не хотите ли пройти тест еще раз?");
             string otvet2 = Console.ReadLine()!;
-
-            if (otvet2 == "НЕТ")
+            bool otvet3 = yesORno(otvet2);
+            if (otvet3 ==false)
             {
                 break;
             }
-            else if (otvet2 == "ДА")
+            else if (otvet3)
             {
                 continue;
             }
@@ -69,18 +73,19 @@ public class MainClass
         {
             ShowResults();
         }
+        
     }
-    static string GetDiagnosis(int count)
+    static string GetDiagnosis(int count, int questionsCount)
     {
-        switch (count)
-        {
-            case >= 5: return "Вы гений";
-            case 4: return "Вы талантливый";
-            case 3: return "Вы нормальный";
-            case 2: return "Вы особенный";
-            case 1: return "Главное здоровье";
-            default: return "Ничего не поможет";
-        }
+        
+        double percent = questionsCount == 0 ? 0 : (double)count / questionsCount * 100.0;
+
+        if (percent >= 90) return "гений";
+        if (percent >= 70) return "талантливый";
+        if (percent >= 50) return "нормальный";
+        if (percent >= 30) return "особенный (ДЕБИЛ)";
+        if (percent >= 10) return "главное здоровье(хуже дебила)";
+        return "Ничего не поможет";
     }
     static int[] ShuffleIndices(int n)
     {
@@ -88,9 +93,9 @@ public class MainClass
         for (int i = 0; i < n; i++)
             indices[i] = i;
         Random random = new Random();
-        for (int i = n - 1; i > 0; i--)
+        for (int i = 0; i < n - 1; i++)        
         {
-            int j = random.Next(0, i + 1);
+            int j = random.Next(i, n);           
             int temp = indices[i];
             indices[i] = indices[j];
             indices[j] = temp;
@@ -129,5 +134,12 @@ public class MainClass
         }
 
         Console.WriteLine("-----------------------------------------------");
+    }
+    static bool yesORno(string Otvet)
+    {
+        if (Otvet == "ДА")
+            return true;
+        else if (Otvet == "НЕТ")
+            return false;
     }
 }
