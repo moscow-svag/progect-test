@@ -6,24 +6,26 @@ public class MainClass
 {
     public static void Main()
     {
-        
+        Console.WriteLine("введите имя");
         string Name = Console.ReadLine()!;
-        string[] task = new string[]
-        {
+        List<string> task = [
+        
             "Сколько будет 2+2*2?",
             "Бревно нужно распилить на 10 частей. Сколько распилов надо сделать?",
             "На двух руках 10 пальцев. Сколько пальцев на 5 руках?",
             "Укол делают каждые полчаса. Сколько нужно минут для трёх уколов?",
-            "5 свечей горело, 2 потухли. Сколько свечей осталось?"
-        };
-        int tsk = task.Length;
-        
-        int[] correct = new int[] { 6, 9, 25, 60, 2 };
-        int[] order = ShuffleIndices(task.Length);
+            "5 свечей горело, 2 потухли. Сколько свечей осталось?","Продолжите последовательность: 1, 1, 2, 3, 5, 8, ?",
+            "Одно яйцо варят 4 минуты. Сколько минут надо варить 6 яиц?","Сколько концов у двух с половиной палок?",
+            "У отца Мэри есть пять дочерей: Елизаветта,Артурчик, Камилла, Августина. Как зовут пятую дочь? (Ответ — количество букв в имени пятой дочери)"
+        ];
+        int tsk = task.Count;
+
+        List<int> correct =  [6, 9, 25, 60, 2 ,13,4,6,4];
+        int[] order = ShuffleIndices(task.Count);
         int count = 0;
         while (true)
         {
-            order = ShuffleIndices(task.Length);
+            order = ShuffleIndices(task.Count);
             count = 0;
 
             for (int i = 0; i < order.Length; i++)
@@ -55,8 +57,8 @@ public class MainClass
 
             Console.WriteLine("Не хотите ли пройти тест еще раз?");
             string otvet2 = Console.ReadLine()!;
-            bool otvet3 = yesORno(otvet2);
-            if (otvet3 ==false)
+            bool otvet3 = Yesorno(otvet2);
+            if (otvet3 == false)
             {
                 break;
             }
@@ -73,11 +75,17 @@ public class MainClass
         {
             ShowResults();
         }
+        Console.WriteLine("не хотете ли добавить совй вотпос ?  ДА/НЕТ");
+        string otvetSoglas = Console.ReadLine()!;
+        if (otvetSoglas == "ДА")
+        {
+            
+        }
         
     }
     static string GetDiagnosis(int count, int questionsCount)
     {
-        
+
         double percent = questionsCount == 0 ? 0 : (double)count / questionsCount * 100.0;
 
         if (percent >= 90) return "гений";
@@ -93,9 +101,9 @@ public class MainClass
         for (int i = 0; i < n; i++)
             indices[i] = i;
         Random random = new Random();
-        for (int i = 0; i < n - 1; i++)        
+        for (int i = 0; i < n - 1; i++)
         {
-            int j = random.Next(i, n);           
+            int j = random.Next(i, n);
             int temp = indices[i];
             indices[i] = indices[j];
             indices[j] = temp;
@@ -135,11 +143,11 @@ public class MainClass
 
         Console.WriteLine("-----------------------------------------------");
     }
-    static bool yesORno(string Otvet)
+    static bool Yesorno(string Otvet)
     {
         if (Otvet == "ДА")
             return true;
-        else if (Otvet == "НЕТ")
-            return false;
+        else  
+            { return false; }
     }
 }
