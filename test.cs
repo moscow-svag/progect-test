@@ -7,85 +7,83 @@ public class MainClass
     public static void Main()
     {
         Console.WriteLine("введите имя");
-        string Name = Console.ReadLine()!;
-        List<string> task = [
-        
-            "Сколько будет 2+2*2?",
-            "Бревно нужно распилить на 10 частей. Сколько распилов надо сделать?",
-            "На двух руках 10 пальцев. Сколько пальцев на 5 руках?",
-            "Укол делают каждые полчаса. Сколько нужно минут для трёх уколов?",
-            "5 свечей горело, 2 потухли. Сколько свечей осталось?","Продолжите последовательность: 1, 1, 2, 3, 5, 8, ?",
-            "Одно яйцо варят 4 минуты. Сколько минут надо варить 6 яиц?","Сколько концов у двух с половиной палок?",
-            "У отца Мэри есть пять дочерей: Елизаветта,Артурчик, Камилла, Августина. Как зовут пятую дочь? (Ответ — количество букв в имени пятой дочери)"
-        ];
-        int tsk = task.Count;
+        string name = Console.ReadLine()!;
 
-        List<int> correct =  [6, 9, 25, 60, 2 ,13,4,6,4];
-        int[] order = ShuffleIndices(task.Count);
-        int count = 0;
+        string[] questions = File.ReadAllLines("qystion.txt");
+        List<string> tasks = GetQuestions(questions);
+        List<int> corrects = GetAnswers(questions);
+        for (int i = 0; i < questions.Length; i++)
+        {
+            string[] questionFromTheFile = questions[i].Split(';');
+            tasks.Add(questionFromTheFile[0]);
+            int questionConvert = Convert.ToInt32(questionFromTheFile[1]);
+            corrects.Add(questionConvert);
+        }
+
+        int tsk = tasks.Count;
+
+
+        int[] tasksOrder = ShuffleIndices(tasks.Count);
+        int correctAnswersCount = 0;
         while (true)
         {
-            order = ShuffleIndices(task.Count);
-            count = 0;
+            tasksOrder = ShuffleIndices(tasks.Count);
+            correctAnswersCount = 0;
 
-            for (int i = 0; i < order.Length; i++)
+            for (int i = 0; i < tasksOrder.Length; i++)
             {
-                int index = order[i];
+                int index = tasksOrder[i];
                 Console.WriteLine($"Вопрос №{i + 1}");
-                Console.WriteLine(task[index]);
+                Console.WriteLine(tasks[index]);
 
-                int otvet = GetAnswerAndCheck();
+                int answer = GetAnswerAndCheck();
 
-                if (otvet == correct[index])
+                if (answer == corrects[index])
                 {
-                    count++;
+                    correctAnswersCount++;
                     Console.WriteLine("Верно!");
                 }
                 else
                 {
-                    Console.WriteLine($"Неверно. Правильный ответ: {correct[index]}");
+                    Console.WriteLine($"Неверно. Правильный ответ: {corrects[index]}");
                 }
 
                 Console.WriteLine();
             }
 
-            string diagnosis = GetDiagnosis(count, tsk);
+            string diagnosis = GetDiagnosis(correctAnswersCount, tsk);
 
-            Console.WriteLine($"{Name}, {diagnosis}");
+            Console.WriteLine($"{name}, {diagnosis}");
 
-            File.AppendAllText("results.txt", $"{Name};{count};{diagnosis}{Environment.NewLine}");
+            File.AppendAllText("results.txt", $"{name};{correctAnswersCount};{diagnosis}{Environment.NewLine}");
 
             Console.WriteLine("Не хотите ли пройти тест еще раз?");
-            string otvet2 = Console.ReadLine()!;
-            bool otvet3 = Yesorno(otvet2);
-            if (otvet3 == false)
+            string otvetReturn = Console.ReadLine()!;
+            bool otvetToF = YesOrNo(otvetReturn);
+            if (!YesOrNo("Не хотите ли пройти тест еще раз?"))
             {
                 break;
             }
-            else if (otvet3)
-            {
-                continue;
-            }
         }
-        Console.WriteLine("Показать все результаты? ДА/НЕТ");
 
-        string answer = Console.ReadLine()!;
-
-        if (answer == "ДА")
+        if (YesOrNo("Показать все результаты? ДА/НЕТ"))
         {
             ShowResults();
         }
-        Console.WriteLine("не хотете ли добавить совй вотпос ?  ДА/НЕТ");
-        string otvetSoglas = Console.ReadLine()!;
-        if (otvetSoglas == "ДА")
+
+        if (YesOrNo("не хотете ли добавить совй вотпос ?  ДА/НЕТ"))
         {
-            
+            Console.WriteLine("Введите совй вопрос:");
+            string yourQuestion = Console.ReadLine()!;
+            Console.WriteLine("Введите ответ:");
+            int yourAnswer = GetAnswerAndCheck();
+
+            File.AppendAllText("results.txt", $"{yourQuestion};{yourAnswer};{Environment.NewLine}");
         }
-        
+
     }
     static string GetDiagnosis(int count, int questionsCount)
     {
-
         double percent = questionsCount == 0 ? 0 : (double)count / questionsCount * 100.0;
 
         if (percent >= 90) return "гений";
@@ -100,26 +98,19 @@ public class MainClass
         int[] indices = new int[n];
         for (int i = 0; i < n; i++)
             indices[i] = i;
+
         Random random = new Random();
         for (int i = 0; i < n - 1; i++)
         {
             int j = random.Next(i, n);
+
             int temp = indices[i];
             indices[i] = indices[j];
             indices[j] = temp;
         }
         return indices;
     }
-    static int GetAnswerAndCheck()
-    {
-        while (true)
-        {
-            string otvet = Console.ReadLine()!;
-            if (int.TryParse(otvet, out int peremen))
-                return peremen;
-            Console.WriteLine("Неверный формат входных данных");
-        }
-    }
+
     static void ShowResults()
     {
         if (!File.Exists("results.txt"))
@@ -143,11 +134,39 @@ public class MainClass
 
         Console.WriteLine("-----------------------------------------------");
     }
-    static bool Yesorno(string Otvet)
+    static bool YesOrNo(string question)
     {
-        if (Otvet == "ДА")
-            return true;
-        else  
-            { return false; }
+        string answer = Console.ReadLine();
+        return (answer == "ДА");
+    }
+    static int GetAnswerAndCheck()
+    {
+        while (true)
+        {
+            string answer = Console.ReadLine()!;
+            if (int.TryParse(answer, out int correctAnswer))
+                return correctAnswer;
+            Console.WriteLine("Неверный формат входных данных");
+        }
+    }
+    static List<string> GetQuestions(string[] questionsWithAnswers)
+    {
+        List<string> questions = [];
+        for (int i = 0; i < questionsWithAnswers.Length; i++)
+        {
+            string[] questionWithAnswer = questionsWithAnswers[i].Split(';');
+            questions.Add(questionWithAnswer[0]);
+        }
+        return questions;
+    }
+    static List<int> GetAnswers(string[] questionsWithAnswers)
+    {
+        List<int> answers = [];
+        for (int i = 0; i < questionsWithAnswers.Length; i++)
+        {
+            string[] questionWithAnswer = questionsWithAnswers[i].Split(';');
+            answers.Add(Convert.ToInt32(questionWithAnswer[1]));
+        }
+        return answers;
     }
 }
