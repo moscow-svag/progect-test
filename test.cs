@@ -80,7 +80,31 @@ public class MainClass
 
             File.AppendAllText("results.txt", $"{yourQuestion};{yourAnswer};{Environment.NewLine}");
         }
+        if (YesOrNo("Хотите удалить вопрос? ДА/НЕТ"))
+        {
+            List<string> questionsList = new List<string>(File.ReadAllLines("qystion.txt"));
 
+            for (int i = 0; i < questionsList.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {questionsList[i]}");
+            }
+
+            Console.WriteLine("Введите номер вопроса, который хотите удалить:");
+            int number = int.Parse(Console.ReadLine()!);
+
+            if (number >= 1 && number <= questionsList.Count)
+            {
+                questionsList.RemoveAt(number - 1);
+
+                File.WriteAllLines("qystion.txt", questionsList);
+
+                Console.WriteLine("Вопрос удалён!");
+            }
+            else
+            {
+                Console.WriteLine("Такого вопроса нет!");
+            }
+        }
     }
     static string GetDiagnosis(int count, int questionsCount)
     {
@@ -136,7 +160,7 @@ public class MainClass
     }
     static bool YesOrNo(string question)
     {
-        string answer = Console.ReadLine();
+        string answer = Console.ReadLine()!;
         return (answer == "ДА");
     }
     static int GetAnswerAndCheck()
