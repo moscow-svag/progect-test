@@ -228,5 +228,5 @@ public class MainClass
 
         return answers;
     }
-} вот код
+} 
             
